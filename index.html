@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Revision Time Manager</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header/Title Bar -->
+        <header class="header">
+            <div class="header-text">
+                <h1>Revision Time Manager</h1>
+                <p class="subtitle">Organize your study tasks and schedule</p>
+            </div>
+            <button class="btn-notify" id="enableNotifications">
+                Enable Notifications
+            </button>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Task List Section -->
+            <section class="task-section">
+                <div class="section-header">
+                    <h2>Tasks</h2>
+                    <button class="btn-add" id="addTaskBtn" title="Add New Task">
+                        <span class="add-symbol">+</span>
+                    </button>
+                </div>
+                <div class="task-list" id="taskList">
+                    <!-- Tasks will be dynamically inserted here -->
+                </div>
+            </section>
+
+            <!-- Calendar Section -->
+            <section class="calendar-section">
+                <h2>Calendar</h2>
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <button class="btn-nav" id="prevMonth">&larr;</button>
+                        <h3 id="currentMonthYear"></h3>
+                        <button class="btn-nav" id="nextMonth">&rarr;</button>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- Calendar days will be dynamically inserted here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Statistics Section -->
+            <section class="statistics-section">
+                <h2>Statistics</h2>
+                <div class="stats-container">
+                    <div class="stats-cards">
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalTasks">0</div>
+                            <div class="stat-label">Total Tasks</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="completedTasks">0</div>
+                            <div class="stat-label">Completed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="pendingTasks">0</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                    </div>
+                    <div class="chart-container" id="chartContainer">
+                        <div class="chart-overlay" id="chartOverlay">
+                            <p>Click to enable notifications</p>
+                            <span class="chart-icon">🔔</span>
+                        </div>
+                        <div class="pie-chart-wrapper">
+                            <canvas id="notificationChart"></canvas>
+                            <div class="chart-summary" id="chartSummary">
+                                <div class="summary-item">
+                                    <span class="summary-icon">🔔</span>
+                                    <span class="summary-label">Notifications</span>
+                                    <span class="summary-value" id="summaryNotifications">0</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-icon">✅</span>
+                                    <span class="summary-label">Completed</span>
+                                    <span class="summary-value" id="summaryCompleted">0</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-icon">🎉</span>
+                                    <span class="summary-label">Rewards</span>
+                                    <span class="summary-value" id="summaryRewards">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Settings Modal -->
+    <div class="modal" id="notificationSettingsModal">
+        <div class="modal-content">
+            <span class="close" id="closeSettingsModal">&times;</span>
+            <h2>Enable Notifications</h2>
+            <div class="notification-instructions">
+                <div class="notification-status" id="notificationStatus">
+                    <p id="statusText">Click the button below to enable notifications</p>
+                </div>
+                
+                <div class="instruction-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Click "Enable Notifications" Button</h3>
+                        <p>This will open your browser's permission prompt. Click "Allow" to enable notifications.</p>
+                    </div>
+                </div>
+                
+                <div class="instruction-step" id="mobileInstructions" style="display: none;">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Enable in Phone Settings</h3>
+                        <p id="mobileInstructionText">If notifications are blocked, you need to enable them in your phone settings:</p>
+                        <ul class="settings-steps" id="settingsSteps">
+                            <li>Open your phone's <strong>Settings</strong></li>
+                            <li>Go to <strong>Apps</strong> or <strong>Applications</strong></li>
+                            <li>Find your <strong>Browser</strong> (Chrome, Safari, etc.)</li>
+                            <li>Tap <strong>Notifications</strong></li>
+                            <li>Enable notifications for this website</li>
+                            <li>Return to this page</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" id="cancelSettingsBtn">Cancel</button>
+                    <button type="button" class="btn-submit btn-enable-large" id="requestPermissionBtn">
+                        <span class="btn-icon">🔔</span>
+                        Enable Notifications
+                    </button>
+                    <button type="button" class="btn-submit btn-open-settings" id="openSettingsBtn" style="display: none;">
+                        <span class="btn-icon">⚙️</span>
+                        Open Settings Guide
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Animation Overlay -->
+    <div class="success-overlay" id="successOverlay">
+        <div class="success-content">
+            <div class="success-icon">
+                <svg viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="26" cy="26" r="25" fill="none" stroke="#4CAF50" stroke-width="2"/>
+                    <path fill="none" stroke="#4CAF50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M14 27l8 8 16-16"/>
+                </svg>
+            </div>
+            <h2>Task Completed!</h2>
+            <p>Great job! Keep up the good work.</p>
+        </div>
+    </div>
+
+    <!-- Add/Edit Task Modal -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <span class="close" id="closeModal">&times;</span>
+            <h2 id="modalTitle">Add New Task</h2>
+            <form id="taskForm">
+                <input type="hidden" id="taskId">
+                <div class="form-group">
+                    <label for="taskTitle">Title *</label>
+                    <input type="text" id="taskTitle" required placeholder="Enter task title">
+                </div>
+                <div class="form-group">
+                    <label for="taskDescription">Description</label>
+                    <textarea id="taskDescription" rows="4" placeholder="Enter task description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="taskDate">Select Date</label>
+                    <input type="date" id="taskDate">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn-submit">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
